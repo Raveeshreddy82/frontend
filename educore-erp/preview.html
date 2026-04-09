@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduCore ERP — Educational Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
+<style>
+:root{
+  --bg:#F7F5F0;--surface:#FFF;--surface2:#F4F1EC;--surface3:#EDE9E1;
+  --border:rgba(0,0,0,.07);--border2:rgba(0,0,0,.11);
+  --primary:#1A5F7A;--primary-l:#2A7FA0;--primary-bg:rgba(26,95,122,.08);
+  --accent:#C85B2A;--accent-l:#E07040;--accent-bg:rgba(200,91,42,.09);
+  --emerald:#1D7A5F;--emerald-bg:rgba(29,122,95,.09);
+  --amber:#B07D20;--amber-bg:rgba(176,125,32,.10);
+  --rose:#B83A4B;--rose-bg:rgba(184,58,75,.09);
+  --violet:#5A3A8A;--violet-bg:rgba(90,58,138,.09);
+  --text:#1A1714;--text2:#5A534A;--text3:#9A9087;--text4:#C4BCB3;
+  --sh-xs:0 1px 2px rgba(0,0,0,.05);
+  --sh-sm:0 2px 8px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 16px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --sh-lg:0 12px 32px rgba(0,0,0,.10),0 4px 8px rgba(0,0,0,.05);
+  --sh-xl:0 24px 48px rgba(0,0,0,.12);
+  --sw:252px;--hh:60px;
+  --r:12px;--rl:16px;--rxl:20px;--rs:8px;
+  --fd:'Playfair Display',Georgia,serif;
+  --fb:'Plus Jakarta Sans',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.25,.1,.25,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+/* LAYOUT */
+.shell{display:flex;min-height:100vh}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.content{flex:1;padding:28px 32px}
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;box-shadow:var(--sh-sm)}
+.s-logo{padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-ico{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--primary-l));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:0 4px 12px rgba(26,95,122,.3)}
+.logo-name{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--primary);letter-spacing:-.3px}
+.logo-tag{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;font-weight:500}
+.role-sw{margin:12px 14px 0;background:var(--surface2);border-radius:var(--r);padding:3px;display:flex;gap:2px;border:1px solid var(--border)}
+.role-btn{flex:1;padding:6px 4px;border:none;background:transparent;color:var(--text3);font-size:11px;font-family:var(--fb);font-weight:600;cursor:pointer;border-radius:8px;transition:all .2s;letter-spacing:.3px}
+.role-btn.on{background:var(--surface);color:var(--primary);box-shadow:var(--sh-xs)}
+.s-nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-sec{padding:10px 18px 4px;font-size:9.5px;font-weight:700;color:var(--text4);letter-spacing:1.8px;text-transform:uppercase}
+.nav-it{display:flex;align-items:center;gap:9px;padding:8px 12px;margin:1px 8px;border-radius:var(--rs);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .18s;border:1px solid transparent}
+.nav-it:hover{background:var(--surface2);color:var(--text)}
+.nav-it.on{background:var(--primary-bg);color:var(--primary);border-color:rgba(26,95,122,.12)}
+.nav-ico{width:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:15px}
+.nav-it.on .nav-ico{color:var(--primary)}
+.nav-bdg{margin-left:auto;background:var(--rose);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px}
+.s-foot{padding:10px 14px 14px;border-top:1px solid var(--border)}
+.u-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r);background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .18s}
+.u-card:hover{background:var(--surface3)}
+.u-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.u-name{font-size:12.5px;font-weight:600;color:var(--text)}
+.u-role{font-size:10.5px;color:var(--text3)}
+/* HEADER */
+.hdr{height:var(--hh);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 32px;gap:16px;position:sticky;top:0;z-index:50;box-shadow:var(--sh-xs)}
+.hdr-title{font-family:var(--fd);font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.3px;flex:1}
+.hdr-sub{font-size:12px;color:var(--text3)}
+.srch{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;width:240px;transition:all .18s}
+.srch:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-bg)}
+.srch input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:var(--fb);width:100%}
+.srch input::placeholder{color:var(--text3)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);border:none;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-p{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(26,95,122,.25)}
+.btn-p:hover{background:var(--primary-l);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,95,122,.3)}
+.btn-g{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-g:hover{background:var(--surface3);color:var(--text)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+.ico-btn{width:36px;height:36px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .18s;position:relative;color:var(--text2);font-size:16px}
+.ico-btn:hover{background:var(--surface3)}
+.ndot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid var(--surface)}
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px;box-shadow:var(--sh-sm)}
+.card-t{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;letter-spacing:-.2px}
+/* STATS */
+.stats-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:22px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px;position:relative;overflow:hidden;transition:all .22s;box-shadow:var(--sh-sm)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--border2)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+.sc.cp::before{background:linear-gradient(90deg,var(--primary),var(--primary-l))}
+.sc.ca::before{background:linear-gradient(90deg,var(--accent),var(--accent-l))}
+.sc.ce::before{background:linear-gradient(90deg,var(--emerald),#28a57f)}
+.sc.cam::before{background:linear-gradient(90deg,var(--amber),#d4a030)}
+.sc.cr::before{background:linear-gradient(90deg,var(--rose),#d45068)}
+.sc.cv::before{background:linear-gradient(90deg,var(--violet),#7a52b8)}
+.sc-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:20px}
+.sc-val{font-family:var(--fd);font-size:29px;font-weight:700;line-height:1;margin-bottom:4px;letter-spacing:-.5px}
+.sc-lbl{font-size:12.5px;color:var(--text2);font-weight:500}
+.sc-chg{display:flex;align-items:center;gap:4px;font-size:12px;margin-top:8px;font-weight:600}
+.cu{color:var(--emerald)}.cd{color:var(--rose)}.cn{color:var(--text3)}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:10px 14px;font-size:10.5px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:11px 14px;font-size:13.5px;color:var(--text2);border-bottom:1px solid rgba(0,0,0,.04);transition:background .15s}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface2);color:var(--text)}
+/* BADGE */
+.bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.bp{background:var(--primary-bg);color:var(--primary)}
+.ba{background:var(--accent-bg);color:var(--accent)}
+.be{background:var(--emerald-bg);color:var(--emerald)}
+.bam{background:var(--amber-bg);color:var(--amber)}
+.br{background:var(--rose-bg);color:var(--rose)}
+.bv{background:var(--violet-bg);color:var(--violet)}
+.bn{background:var(--surface3);color:var(--text2)}
+/* FORM */
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.3px}
+.fi,.fs,.fta{padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--fb);font-size:13.5px;outline:none;transition:all .18s;width:100%}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--primary);background:var(--surface);box-shadow:0 0 0 3px var(--primary-bg)}
+.fta{resize:vertical;min-height:88px}
+/* PROGRESS */
+.pb{width:100%;background:var(--surface2);border-radius:99px;overflow:hidden}
+.pf{border-radius:99px;transition:width .6s var(--ease)}
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--surface2);border-radius:var(--r);padding:3px;border:1px solid var(--border)}
+.tab{padding:6px 16px;border-radius:8px;border:none;background:transparent;color:var(--text3);font-size:12.5px;font-weight:600;font-family:var(--fb);cursor:pointer;transition:all .18s}
+.tab.on{background:var(--surface);color:var(--primary);box-shadow:var(--sh-xs)}
+.tab:hover:not(.on){color:var(--text)}
+/* ATT CALENDAR */
+.att-hd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.att-dh{text-align:center;font-size:10px;font-weight:700;color:var(--text4);letter-spacing:.5px}
+.att-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.atc{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:600;cursor:default;transition:transform .15s}
+.atc:hover{transform:scale(1.15)}
+.atp{background:rgba(29,122,95,.12);color:var(--emerald);border:1px solid rgba(29,122,95,.2)}
+.ata{background:var(--rose-bg);color:var(--rose);border:1px solid rgba(184,58,75,.2)}
+.atl{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(176,125,32,.2)}
+.atw{background:var(--surface2);color:var(--text4)}
+.atf{background:var(--surface2);color:var(--text4);border:1px dashed var(--border)}
+/* SCHED */
+.stbl{min-width:680px;width:100%;border-collapse:collapse}
+.stbl th{text-align:center;padding:10px 8px;font-size:11px;color:var(--text2);font-weight:700;border-bottom:1px solid var(--border)}
+.stbl th:first-child{text-align:left}
+.stbl td{padding:5px 6px;border-bottom:1px solid rgba(0,0,0,.03);vertical-align:top}
+.stbl td:first-child{font-family:var(--fm);font-size:10.5px;color:var(--text3);white-space:nowrap;padding-top:10px}
+.sch-chip{border-radius:var(--rs);padding:8px 10px;border-left:3px solid currentColor;margin:2px 0}
+.sch-n{font-size:12px;font-weight:700}
+.sch-r{font-size:10px;opacity:.75;margin-top:2px}
+/* GRADE ROWS */
+.gr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gr-row:last-child{border:none}
+.gr-sub{flex:1;font-size:13.5px;font-weight:500;color:var(--text)}
+.gr-bw{flex:2}
+.gr-sc{font-family:var(--fd);font-weight:700;font-size:17px;min-width:38px;text-align:right}
+.gr-lt{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;min-width:34px;text-align:center}
+/* ACTIVITY */
+.act-it{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.act-it:last-child{border:none}
+.act-dot{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.act-con{flex:1}
+.act-tx{font-size:13px;line-height:1.45;color:var(--text)}
+.act-tm{font-size:11px;color:var(--text3);margin-top:2px}
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(20,16,10,.4);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center}
+.ov.op{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);padding:28px;width:520px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:var(--sh-xl);animation:mIn .25s var(--spring)}
+@keyframes mIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.m-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.m-tit{font-family:var(--fd);font-size:19px;font-weight:600}
+.m-cls{width:30px;height:30px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.m-cls:hover{background:var(--rose-bg);color:var(--rose)}
+/* TOAST */
+.tc{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 18px;font-size:13.5px;box-shadow:var(--sh-lg);display:flex;align-items:center;gap:10px;max-width:320px;pointer-events:all;animation:tIn .3s var(--spring)}
+.ts{border-left:3px solid var(--emerald)}.ti{border-left:3px solid var(--primary)}.tw2{border-left:3px solid var(--amber)}.te{border-left:3px solid var(--rose)}
+@keyframes tIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+/* PAGE ANIM */
+.pe{animation:pIn .3s var(--ease)}
+@keyframes pIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* SECTION HDR */
+.sec-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.sec-tit{font-family:var(--fd);font-size:24px;font-weight:600;letter-spacing:-.4px;color:var(--text)}
+.sec-sub{font-size:13px;color:var(--text3);margin-top:3px}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g64{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+/* UTILS */
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}
+.fl-c{display:flex;align-items:center}.fl-b{display:flex;align-items:center;justify-content:space-between}.fl-w{flex-wrap:wrap}
+.g4{gap:4px}.g6{gap:6px}.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}
+.div{height:1px;background:var(--border);margin:16px 0}
+/* DONUT */
+.dw{position:relative}.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dv{font-family:var(--fd);font-size:22px;font-weight:700}.ds{font-size:10px;color:var(--text3)}
+/* NOTIF */
+.nit{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)}
+.nit:last-child{border:none}
+.nid{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+/* COURSE CARD */
+.ccrd{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;box-shadow:var(--sh-sm);transition:all .2s}
+.ccrd:hover{box-shadow:var(--sh-md);transform:translateY(-2px)}
+@media(max-width:1024px){.g2,.g64{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){:root{--sw:0px}.main{margin-left:0}.sidebar{transform:translateX(-100%)}.g3{grid-template-columns:1fr}.content{padding:16px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {createElement:h,useState,useCallback,createContext,useContext,Fragment,useEffect} = React;
+const {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,LineChart,Line,RadarChart,Radar,PolarGrid,PolarAngleAxis} = Recharts;
+
+// ════════ DATA ════════════════════════════════════════════════
+const ROLES={
+  admin:{name:'Dr. Eleanor Hayes',role:'System Administrator',initials:'EH'},
+  teacher:{name:'Prof. Samuel Okafor',role:'Senior Faculty · CS Dept',initials:'SO'},
+  student:{name:'Aanya Sharma',role:'CS Year 2 · STU-2024-0142',initials:'AS'},
+};
+const NAV={
+  admin:[
+    {sec:'Overview',items:[{id:'dashboard',ico:'🏠',lbl:'Dashboard'},{id:'reports',ico:'📊',lbl:'Reports & Analytics'}]},
+    {sec:'Academic',items:[{id:'students',ico:'👨‍🎓',lbl:'Students'},{id:'teachers',ico:'👩‍🏫',lbl:'Teachers'},{id:'attendance',ico:'📋',lbl:'Attendance'},{id:'grades',ico:'📝',lbl:'Grades'},{id:'schedule',ico:'📅',lbl:'Timetable'}]},
+    {sec:'System',items:[{id:'messages',ico:'💬',lbl:'Messages',bdg:3},{id:'notifications',ico:'🔔',lbl:'Notifications',bdg:5},{id:'settings',ico:'⚙️',lbl:'Settings'}]},
+  ],
+  teacher:[
+    {sec:'Overview',items:[{id:'dashboard',ico:'🏠',lbl:'Dashboard'}]},
+    {sec:'Teaching',items:[{id:'courses',ico:'📖',lbl:'My Courses'},{id:'attendance',ico:'📋',lbl:'Mark Attendance'},{id:'grades',ico:'📝',lbl:'Grade Entry'},{id:'schedule',ico:'📅',lbl:'Schedule'}]},
+    {sec:'Communication',items:[{id:'messages',ico:'💬',lbl:'Messages',bdg:2},{id:'notifications',ico:'🔔',lbl:'Notifications',bdg:1}]},
+  ],
+  student:[
+    {sec:'Overview',items:[{id:'dashboard',ico:'🏠',lbl:'Dashboard'}]},
+    {sec:'My Academics',items:[{id:'my-grades',ico:'📈',lbl:'My Grades'},{id:'my-attendance',ico:'📋',lbl:'My Attendance'},{id:'schedule',ico:'📅',lbl:'My Timetable'}]},
+    {sec:'Communication',items:[{id:'messages',ico:'💬',lbl:'Messages'},{id:'notifications',ico:'🔔',lbl:'Notifications',bdg:2}]},
+  ],
+};
+const STUDENTS_D=[
+  {id:'STU-001',name:'Alice Johnson',course:'Computer Science',year:2,att:92,gpa:3.8,status:'Active',email:'alice@edu.ac'},
+  {id:'STU-002',name:'Bob Williams',course:'Mathematics',year:3,att:78,gpa:3.2,status:'Active',email:'bob@edu.ac'},
+  {id:'STU-003',name:'Clara Davis',course:'Engineering',year:1,att:65,gpa:2.7,status:'Warning',email:'clara@edu.ac'},
+  {id:'STU-004',name:'David Martinez',course:'English',year:4,att:95,gpa:3.9,status:'Active',email:'david@edu.ac'},
+  {id:'STU-005',name:'Eva Brown',course:'Physics',year:2,att:88,gpa:3.5,status:'Active',email:'eva@edu.ac'},
+  {id:'STU-006',name:'Frank Lee',course:'Computer Science',year:3,att:55,gpa:2.1,status:'At Risk',email:'frank@edu.ac'},
+  {id:'STU-007',name:'Grace Wilson',course:'Mathematics',year:1,att:91,gpa:3.7,status:'Active',email:'grace@edu.ac'},
+  {id:'STU-008',name:'Henry Chen',course:'Computer Science',year:2,att:84,gpa:3.3,status:'Active',email:'henry@edu.ac'},
+];
+const TEACHERS_D=[
+  {id:'TCH-001',name:'Dr. Sarah Collins',dept:'Computer Science',courses:4,students:220,exp:'12 yrs',status:'Active'},
+  {id:'TCH-002',name:'Prof. Ravi Kumar',dept:'Mathematics',courses:3,students:185,exp:'8 yrs',status:'Active'},
+  {id:'TCH-003',name:'Ms. Laura Barnes',dept:'English',courses:2,students:90,exp:'5 yrs',status:'Active'},
+  {id:'TCH-004',name:'Dr. James Wright',dept:'Physics',courses:3,students:160,exp:'15 yrs',status:'On Leave'},
+  {id:'TCH-005',name:'Prof. Aisha Mohammed',dept:'Engineering',courses:4,students:210,exp:'10 yrs',status:'Active'},
+];
+const GRADES_D=[
+  {name:'Alice Johnson',quiz:45,mid:42,final:88,total:87},
+  {name:'Bob Williams',quiz:38,mid:35,final:72,total:71},
+  {name:'Clara Davis',quiz:30,mid:28,final:58,total:59},
+  {name:'David Martinez',quiz:48,mid:47,final:95,total:93},
+  {name:'Eva Brown',quiz:42,mid:40,final:82,total:81},
+  {name:'Frank Lee',quiz:25,mid:22,final:48,total:46},
+];
+const MY_SUBS=[
+  {name:'Data Structures',score:88,letter:'A',color:'var(--emerald)'},
+  {name:'Calculus II',score:74,letter:'B',color:'var(--primary)'},
+  {name:'Technical Writing',score:91,letter:'A+',color:'var(--violet)'},
+  {name:'Physics I',score:65,letter:'C+',color:'var(--amber)'},
+  {name:'Computer Networks',score:82,letter:'B+',color:'var(--accent)'},
+];
+const COURSES_D=[
+  {code:'CS101',name:'Computing Fundamentals',students:58,room:'LH-201',time:'Mon/Wed 09:00',progress:65,color:'var(--primary)'},
+  {code:'CS201',name:'Data Structures',students:45,room:'LH-305',time:'Tue/Thu 11:00',progress:55,color:'var(--accent)'},
+  {code:'CS301',name:'Algorithm Design',students:38,room:'LH-108',time:'MWF 14:00',progress:40,color:'var(--violet)'},
+  {code:'CS401',name:'Machine Learning',students:32,room:'LAB-A2',time:'Mon/Fri 10:00',progress:30,color:'var(--emerald)'},
+];
+const SCHED_D=[
+  {t:'08:00–09:30',mon:{s:'CS101',r:'LH-201',c:'var(--primary)',bg:'var(--primary-bg)'},tue:null,wed:{s:'CS101',r:'LH-201',c:'var(--primary)',bg:'var(--primary-bg)'},thu:null,fri:null},
+  {t:'09:45–11:15',mon:null,tue:{s:'MATH201',r:'LH-105',c:'var(--emerald)',bg:'var(--emerald-bg)'},wed:null,thu:{s:'MATH201',r:'LH-105',c:'var(--emerald)',bg:'var(--emerald-bg)'},fri:null},
+  {t:'11:30–13:00',mon:{s:'CS201',r:'LH-305',c:'var(--accent)',bg:'var(--accent-bg)'},tue:null,wed:{s:'CS201',r:'LH-305',c:'var(--accent)',bg:'var(--accent-bg)'},thu:null,fri:{s:'CS201',r:'LH-305',c:'var(--accent)',bg:'var(--accent-bg)'}},
+  {t:'14:00–15:30',mon:null,tue:{s:'PHY101',r:'SCI-A1',c:'var(--amber)',bg:'var(--amber-bg)'},wed:null,thu:{s:'PHY101',r:'SCI-A1',c:'var(--amber)',bg:'var(--amber-bg)'},fri:null},
+  {t:'15:45–17:15',mon:{s:'CS301',r:'LH-108',c:'var(--violet)',bg:'var(--violet-bg)'},tue:null,wed:{s:'CS301',r:'LH-108',c:'var(--violet)',bg:'var(--violet-bg)'},thu:null,fri:{s:'CS301',r:'LH-108',c:'var(--violet)',bg:'var(--violet-bg)'}},
+];
+const ACTS=[
+  {ico:'👤',bg:'var(--primary-bg)',tx:'New student registered: Marcus Thompson (CS Year 1)',tm:'2 min ago'},
+  {ico:'📝',bg:'var(--emerald-bg)',tx:'Grades submitted for CS101 by Prof. Okafor',tm:'18 min ago'},
+  {ico:'⚠️',bg:'var(--amber-bg)',tx:'Low attendance alert: Clara Davis (65%) — below threshold',tm:'1 hr ago'},
+  {ico:'📋',bg:'var(--violet-bg)',tx:'Attendance marked MATH201 — 42 of 45 present',tm:'2 hr ago'},
+  {ico:'✅',bg:'var(--emerald-bg)',tx:'Spring 2026 timetable approved by administration',tm:'5 hr ago'},
+];
+const NOTIFS=[
+  {type:'error',msg:'URGENT: 5 students below minimum attendance (75%)',time:'10 min ago'},
+  {type:'warning',msg:'Mid-term examinations scheduled March 10–17, 2026',time:'1 hr ago'},
+  {type:'info',msg:'New academic calendar for Fall 2026 ready for review',time:'3 hr ago'},
+  {type:'success',msg:'System backup completed — 99.9% uptime',time:'5 hr ago'},
+  {type:'info',msg:'Library updated with 240 new digital resources',time:'1 day ago'},
+];
+const MSGS_D=[
+  {from:'Dr. Sarah Collins',subj:'Re: Mid-term exam schedule',time:'2h ago',read:false,av:'SC'},
+  {from:'Prof. Ravi Kumar',subj:'Curriculum update request',time:'1d ago',read:true,av:'RK'},
+  {from:'Admin Office',subj:'Faculty meeting — Thu 3:00 PM',time:'2d ago',read:true,av:'AO'},
+  {from:'Library Services',subj:'New resources approved',time:'3d ago',read:true,av:'LS'},
+];
+const FEB=[
+  'W','W','P','P','P','P','W',
+  'W','P','P','P','A','P','W',
+  'W','P','P','L','P','P','W',
+  'W','A','P','P','P','P','W',
+  'W','F','F','F','F',
+];
+const DEPT_ENR=[{dept:'CS',enrolled:680,cap:750},{dept:'MATH',enrolled:420,cap:500},{dept:'ENG',enrolled:550,cap:600},{dept:'PHY',enrolled:310,cap:400},{dept:'BIO',enrolled:290,cap:350}];
+const DEPT_ATT=[{dept:'Computer Science',total:680,present:612,pct:90},{dept:'Mathematics',total:420,present:361,pct:86},{dept:'Engineering',total:550,present:490,pct:89},{dept:'Physics',total:310,present:264,pct:85},{dept:'Biology',total:290,present:232,pct:80}];
+const MK_STU=['Alice Johnson','Bob Williams','Clara Davis','David Martinez','Eva Brown','Frank Lee','Grace Wilson','Henry Chen'];
+const WEEKLY=[{day:'Mon',att:91,avg:78},{day:'Tue',att:85,avg:82},{day:'Wed',att:89,avg:80},{day:'Thu',att:87,avg:85},{day:'Fri',att:83,avg:76}];
+const RADAR=[{s:'Data Struct.',A:88},{s:'Calculus',A:74},{s:'Writing',A:91},{s:'Physics',A:65},{s:'Networks',A:82}];
+const PLBLS={dashboard:'Dashboard',students:'Students',teachers:'Teachers',attendance:'Attendance',grades:'Grades',schedule:'Timetable',reports:'Reports & Analytics',settings:'ERP Settings',messages:'Messages',notifications:'Notifications',courses:'My Courses','my-grades':'My Grades','my-attendance':'My Attendance'};
+const PSUBS={dashboard:"Welcome back — here's what's happening today",students:'Manage student records and academic profiles',teachers:'Faculty directory and workload management',attendance:'Mark and monitor class attendance',grades:'Enter and review student grades',schedule:'Spring 2026 class timetable',reports:'Generate and export institutional reports',settings:'Configure institution settings and permissions',messages:'Internal communication platform',notifications:'System alerts and announcements',courses:'Manage your assigned courses','my-grades':'Your academic performance this semester','my-attendance':'Your attendance record and history'};
+const lg=t=>t>=90?'A+':t>=85?'A':t>=80?'B+':t>=75?'B':t>=70?'C+':t>=65?'C':'D';
+const gc=t=>t>=80?'var(--emerald)':t>=65?'var(--amber)':'var(--rose)';
+
+// ════════ CONTEXT ═════════════════════════════════════════════
+const Ctx=createContext(null);
+function AppProv({children}){
+  const [role,setRole]=useState('admin');
+  const [page,setPage]=useState('dashboard');
+  const [toasts,setToasts]=useState([]);
+  const toast=useCallback((msg,type='success')=>{
+    const id=Date.now();setToasts(p=>[...p,{id,msg,type}]);
+    setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),3500);
+  },[]);
+  const switchRole=r=>{setRole(r);setPage('dashboard');};
+  return h(Ctx.Provider,{value:{role,switchRole,page,setPage,toasts,toast}},children);
+}
+const useApp=()=>useContext(Ctx);
+
+// ════════ MINI COMPONENTS ════════════════════════════════════
+function Pb({value,color='var(--primary)',h:ht=6}){
+  return h('div',{className:'pb',style:{height:ht}},h('div',{className:'pf',style:{width:`${value}%`,background:color,height:ht}}));
+}
+function Sc({ico,value,label,change,ct='up',color='cp'}){
+  const arw=ct==='up'?'↑':ct==='down'?'↓':'→';
+  const cls=`sc-chg ${ct==='up'?'cu':ct==='down'?'cd':'cn'}`;
+  const cmap={cp:'var(--primary)',ca:'var(--accent)',ce:'var(--emerald)',cam:'var(--amber)',cr:'var(--rose)',cv:'var(--violet)'};
+  const bmap={cp:'var(--primary-bg)',ca:'var(--accent-bg)',ce:'var(--emerald-bg)',cam:'var(--amber-bg)',cr:'var(--rose-bg)',cv:'var(--violet-bg)'};
+  return h('div',{className:`sc ${color}`},
+    h('div',{className:'sc-ico',style:{background:bmap[color]}},h('span',{style:{fontSize:20,color:cmap[color]}},ico)),
+    h('div',{className:'sc-val',style:{color:cmap[color]}},value),
+    h('div',{className:'sc-lbl'},label),
+    change&&h('div',{className:cls},`${arw} ${change}`)
+  );
+}
+function AttCal({data}){
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const tm={P:'atp',A:'ata',L:'atl',W:'atw',F:'atf'};
+  const lb={P:'P',A:'A',L:'L',W:'',F:''};
+  return h('div',null,
+    h('div',{className:'att-hd'},days.map(d=>h('div',{key:d,className:'att-dh'},d))),
+    h('div',{className:'att-cells'},data.map((s,i)=>h('div',{key:i,className:`atc ${tm[s]||''}`},lb[s]||''))),
+    h('div',{className:'fl-c fl-w g8',style:{marginTop:12}},
+      [['atp','Present'],['ata','Absent'],['atl','Late'],['atw','Weekend']].map(([cls,lb2])=>
+        h('span',{key:lb2,className:'fl-c g4',style:{fontSize:11,color:'var(--text3)'}},
+          h('span',{className:`atc ${cls}`,style:{width:12,height:12,display:'inline-flex'}}),lb2
+        )
+      )
+    )
+  );
+}
+function Donut({pct,color,size=110}){
+  const r=40,circ=2*Math.PI*r,dash=(pct/100)*circ,gap=circ-dash;
+  return h('div',{className:'dw',style:{width:size,height:size}},
+    h('svg',{width:size,height:size,viewBox:'0 0 100 100',style:{transform:'rotate(-90deg)'}},
+      h('circle',{cx:50,cy:50,r,fill:'none',stroke:'var(--surface2)',strokeWidth:10}),
+      h('circle',{cx:50,cy:50,r,fill:'none',stroke:color,strokeWidth:10,strokeDasharray:`${dash} ${gap}`,strokeLinecap:'round'})
+    ),
+    h('div',{className:'dc'},h('div',{className:'dv',style:{color}},`${pct}%`),h('div',{className:'ds'},'Attendance'))
+  );
+}
+function Modal({open,title,onClose,children}){
+  if(!open)return null;
+  return h('div',{className:'ov op',onClick:e=>e.target===e.currentTarget&&onClose()},
+    h('div',{className:'modal'},
+      h('div',{className:'m-hdr'},h('div',{className:'m-tit'},title),h('button',{className:'m-cls',onClick:onClose},'✕')),
+      children
+    )
+  );
+}
+function SecHdr({title,subtitle,actions}){
+  return h('div',{className:'sec-hdr'},
+    h('div',null,h('h1',{className:'sec-tit'},title),subtitle&&h('p',{className:'sec-sub'},subtitle)),
+    actions&&h('div',{className:'fl-c g8'},actions)
+  );
+}
+function TabsW({tabs,active,onChange}){
+  return h('div',{className:'tabs'},tabs.map(t=>h('button',{key:t.id,className:`tab ${active===t.id?'on':''}`,onClick:()=>onChange(t.id)},t.label)));
+}
+function ToastC(){
+  const {toasts}=useApp();
+  const icos={success:'✅',info:'ℹ️',warning:'⚠️',error:'❌'};
+  const cls={success:'ts',info:'ti',warning:'tw2',error:'te'};
+  return h('div',{className:'tc'},toasts.map(t=>h('div',{key:t.id,className:`toast ${cls[t.type]}`},h('span',null,icos[t.type]),h('span',null,t.msg))));
+}
+
+// ════════ SIDEBAR ════════════════════════════════════════════
+function Sidebar(){
+  const {role,switchRole,page,setPage}=useApp();
+  const user=ROLES[role],nav=NAV[role]||[];
+  return h('aside',{className:'sidebar'},
+    h('div',{className:'s-logo'},h('div',{className:'logo-row'},
+      h('div',{className:'logo-ico'},'🎓'),
+      h('div',null,h('div',{className:'logo-name'},'EduCore'),h('div',{className:'logo-tag'},'FSAD–PS13 · ERP'))
+    )),
+    h('div',{className:'role-sw'},
+      ['admin','teacher','student'].map(r=>h('button',{key:r,className:`role-btn ${role===r?'on':''}`,onClick:()=>switchRole(r)},r[0].toUpperCase()+r.slice(1)))
+    ),
+    h('nav',{className:'s-nav'},nav.map(s=>h(Fragment,{key:s.sec},
+      h('div',{className:'nav-sec'},s.sec),
+      s.items.map(it=>h('div',{key:it.id,className:`nav-it ${page===it.id?'on':''}`,onClick:()=>setPage(it.id)},
+        h('span',{className:'nav-ico'},it.ico),h('span',null,it.lbl),
+        it.bdg&&h('span',{className:'nav-bdg'},it.bdg)
+      ))
+    ))),
+    h('div',{className:'s-foot'},h('div',{className:'u-card'},
+      h('div',{className:'u-av'},user.initials),
+      h('div',null,h('div',{className:'u-name'},user.name),h('div',{className:'u-role'},user.role))
+    ))
+  );
+}
+
+// ════════ HEADER ═════════════════════════════════════════════
+function Header(){
+  const {page,setPage,role,toast}=useApp();
+  const addL={students:'Add Student',teachers:'Add Teacher',courses:'Add Course'};
+  return h('header',{className:'hdr'},
+    h('div',null,h('div',{className:'hdr-title'},PLBLS[page]||page),h('div',{className:'hdr-sub'},PSUBS[page]||'')),
+    h('div',{className:'srch'},h('span',{style:{color:'var(--text3)',fontSize:14}},'🔍'),h('input',{type:'text',placeholder:'Search students, courses…'})),
+    h('div',{className:'fl-c g8'},
+      (role==='admin'||role==='teacher')&&addL[page]&&h('button',{className:'btn btn-sm btn-p',onClick:()=>toast(`${addL[page]} form opened`,'info')},`+ ${addL[page]}`),
+      h('button',{className:'ico-btn',onClick:()=>setPage('notifications')},'🔔',h('span',{className:'ndot'})),
+      h('button',{className:'ico-btn',onClick:()=>setPage('messages')},'💬')
+    )
+  );
+}
+
+// ════════ ADMIN DASHBOARD ════════════════════════════════════
+function AdminDB(){
+  const {toast,setPage}=useApp();
+  const pen=[
+    {ico:'⚠️',bg:'var(--rose-bg)',tx:'5 students below min. attendance (75%)',bdg:'br',lbl:'Urgent'},
+    {ico:'📝',bg:'var(--amber-bg)',tx:'Grade sheets pending for 3 departments',bdg:'bam',lbl:'Pending'},
+    {ico:'👤',bg:'var(--primary-bg)',tx:'12 teacher registrations awaiting review',bdg:'bp',lbl:'Review'},
+    {ico:'📅',bg:'var(--violet-bg)',tx:'Fall 2026 timetable draft ready',bdg:'bv',lbl:'Draft'},
+  ];
+  return h('div',{className:'pe'},
+    h('div',{className:'stats-g'},
+      h(Sc,{ico:'🎓',value:'2,847',label:'Total Students',change:'12% this semester',ct:'up',color:'cp'}),
+      h(Sc,{ico:'👩‍🏫',value:'184',label:'Faculty Members',change:'4 new this month',ct:'up',color:'ce'}),
+      h(Sc,{ico:'📚',value:'94',label:'Active Courses',change:'Same as last term',ct:'neutral',color:'cam'}),
+      h(Sc,{ico:'📋',value:'87.4%',label:'Avg. Attendance',change:'2.1% this week',ct:'up',color:'ca'}),
+      h(Sc,{ico:'🏆',value:'3.52',label:'Average GPA',change:'0.08 this semester',ct:'up',color:'cv'}),
+    ),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Department Enrollment',h('span',{style:{fontSize:12,color:'var(--text3)',fontWeight:400}},'Spring 2026')),
+        h(ResponsiveContainer,{width:'100%',height:200},
+          h(BarChart,{data:DEPT_ENR,barGap:2},
+            h(CartesianGrid,{strokeDasharray:'3 3',stroke:'var(--border)',vertical:false}),
+            h(XAxis,{dataKey:'dept',tick:{fontSize:11,fill:'var(--text3)'},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fontSize:11,fill:'var(--text3)'},axisLine:false,tickLine:false,width:40}),
+            h(Tooltip,{contentStyle:{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,fontSize:12}}),
+            h(Bar,{dataKey:'cap',fill:'var(--surface3)',radius:[4,4,0,0],name:'Capacity'}),
+            h(Bar,{dataKey:'enrolled',fill:'var(--primary)',radius:[4,4,0,0],name:'Enrolled'})
+          )
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Weekly Trends',h('span',{style:{fontSize:12,color:'var(--text3)',fontWeight:400}},'This week')),
+        h(ResponsiveContainer,{width:'100%',height:200},
+          h(LineChart,{data:WEEKLY},
+            h(CartesianGrid,{strokeDasharray:'3 3',stroke:'var(--border)',vertical:false}),
+            h(XAxis,{dataKey:'day',tick:{fontSize:11,fill:'var(--text3)'},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fontSize:11,fill:'var(--text3)'},axisLine:false,tickLine:false,width:35,domain:[70,100]}),
+            h(Tooltip,{contentStyle:{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,fontSize:12}}),
+            h(Line,{type:'monotone',dataKey:'att',stroke:'var(--primary)',strokeWidth:2.5,dot:{fill:'var(--primary)',r:4},name:'Attendance %'}),
+            h(Line,{type:'monotone',dataKey:'avg',stroke:'var(--accent)',strokeWidth:2.5,dot:{fill:'var(--accent)',r:4},name:'Avg Grade',strokeDasharray:'5 3'})
+          )
+        )
+      )
+    ),
+    h('div',{className:'g2 mt16'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Pending Actions',h('span',{className:'bdg br'},'4 urgent')),
+        pen.map((a,i)=>h('div',{key:i,className:'act-it',style:{cursor:'pointer'},onClick:()=>toast('Opened action','info')},
+          h('div',{className:'act-dot',style:{background:a.bg}},a.ico),
+          h('div',{className:'act-con'},h('div',{className:'act-tx'},a.tx)),
+          h('span',{className:`bdg ${a.bdg}`},a.lbl)
+        ))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Recent Activity'),
+        ACTS.map((a,i)=>h('div',{key:i,className:'act-it'},
+          h('div',{className:'act-dot',style:{background:a.bg}},a.ico),
+          h('div',{className:'act-con'},h('div',{className:'act-tx'},a.tx),h('div',{className:'act-tm'},a.tm))
+        ))
+      )
+    ),
+    h('div',{className:'card mt16'},
+      h('div',{className:'card-t'},'Department Attendance Overview'),
+      h('div',{className:'tw'},h('table',null,
+        h('thead',null,h('tr',null,['Department','Students','Present','Attendance %','Status'].map(c=>h('th',{key:c},c)))),
+        h('tbody',null,DEPT_ATT.map((d,i)=>{
+          const col=d.pct>=85?'var(--emerald)':d.pct>=75?'var(--amber)':'var(--rose)';
+          const bdg=d.pct>=85?'be':d.pct>=75?'bam':'br';
+          const lbl=d.pct>=85?'Good':d.pct>=75?'Watch':'Critical';
+          return h('tr',{key:i},
+            h('td',null,h('strong',{style:{color:'var(--text)'}},d.dept)),
+            h('td',null,d.total),h('td',null,d.present),
+            h('td',null,h('div',{className:'fl-c g8'},h('span',{style:{color:col,fontWeight:700,minWidth:38}},`${d.pct}%`),h(Pb,{value:d.pct,color:col}))),
+            h('td',null,h('span',{className:`bdg ${bdg}`},lbl))
+          );
+        }))
+      ))
+    ),
+    h('div',{className:'card mt16'},
+      h('div',{className:'card-t'},'System Health'),
+      h('div',{className:'g3'},[
+        {l:'Database Server',v:99,c:'var(--emerald)'},{l:'API Services',v:100,c:'var(--emerald)'},
+        {l:'Storage',v:67,c:'var(--amber)'},{l:'Email Gateway',v:95,c:'var(--primary)'},
+        {l:'Backup',v:100,c:'var(--emerald)'},{l:'Auth Module',v:100,c:'var(--emerald)'},
+      ].map(s=>h('div',{key:s.l},
+        h('div',{className:'fl-b',style:{marginBottom:6}},h('span',{style:{fontSize:13,color:'var(--text2)'}},s.l),h('span',{style:{color:s.c,fontWeight:700}},`${s.v}%`)),
+        h(Pb,{value:s.v,color:s.c})
+      )))
+    )
+  );
+}
+
+// ════════ TEACHER DASHBOARD ══════════════════════════════════
+function TeacherDB(){
+  const {setPage}=useApp();
+  const today=[
+    {t:'09:00 AM',n:'CS101 – Computing Fundamentals',r:'LH-201',s:58,c:'var(--primary)'},
+    {t:'11:00 AM',n:'CS201 – Data Structures',r:'LH-305',s:45,c:'var(--accent)'},
+    {t:'02:00 PM',n:'CS301 – Algorithm Design',r:'LH-108',s:38,c:'var(--violet)'},
+  ];
+  const recent=[
+    {stu:'Alice Johnson',crs:'CS201',task:'Assignment 3',grade:'A',time:'2h ago'},
+    {stu:'Bob Williams',crs:'CS101',task:'Quiz 4',grade:'B+',time:'5h ago'},
+    {stu:'Eva Brown',crs:'CS301',task:'Mid-term',grade:'A-',time:'1d ago'},
+    {stu:'Grace Wilson',crs:'CS401',task:'Lab Report 2',grade:'B',time:'1d ago'},
+  ];
+  return h('div',{className:'pe'},
+    h('div',{className:'stats-g'},
+      h(Sc,{ico:'📖',value:'4',label:'Active Courses',change:'This semester',ct:'neutral',color:'cp'}),
+      h(Sc,{ico:'👥',value:'173',label:'Total Students',change:'3 new enrolled',ct:'up',color:'ce'}),
+      h(Sc,{ico:'📋',value:'85.5%',label:'Avg. Attendance',change:'1.2% this week',ct:'up',color:'cam'}),
+      h(Sc,{ico:'📝',value:'28',label:'Pending Grades',change:'Due this week',ct:'down',color:'cr'}),
+    ),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},"Today's Classes — Tuesday"),
+        today.map((c,i)=>h('div',{key:i,className:'act-it'},
+          h('div',{className:'act-dot',style:{background:`rgba(0,0,0,.04)`,fontSize:18}},'📖'),
+          h('div',{className:'act-con'},h('div',{className:'act-tx',style:{fontWeight:600}},c.n),h('div',{className:'act-tm'},`${c.t} · ${c.r} · ${c.s} students`)),
+          h('button',{className:'btn btn-xs btn-g',onClick:()=>setPage('attendance')},'Mark')
+        ))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Class Attendance'),
+        COURSES_D.map(c=>h('div',{key:c.code,style:{marginBottom:14}},
+          h('div',{className:'fl-b',style:{marginBottom:5}},h('span',{style:{fontWeight:600,fontSize:13}},c.code),h('span',{style:{color:c.color,fontWeight:700}},`${85+Math.floor(Math.random()*10)}%`)),
+          h(Pb,{value:85+Math.floor(Math.random()*10),color:c.color})
+        ))
+      )
+    ),
+    h('div',{className:'g2 mt16'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'My Courses',h('button',{className:'btn btn-xs btn-g',onClick:()=>setPage('courses')},'View All')),
+        COURSES_D.map(c=>h('div',{key:c.code,className:'act-it'},
+          h('div',{className:'act-dot',style:{background:`rgba(0,0,0,.04)`,fontSize:16}},'📖'),
+          h('div',{className:'act-con'},
+            h('div',{className:'fl-c g8'},h('span',{style:{fontFamily:'var(--fd)',fontWeight:700,color:c.color,fontSize:13}},c.code),h('span',{style:{fontWeight:500}},c.name)),
+            h('div',{style:{marginTop:4}},h(Pb,{value:c.progress,color:c.color})),
+            h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:2}},`${c.time} · ${c.room}`)
+          ),
+          h('div',{className:'fl-c g4'},h('button',{className:'btn btn-xs btn-g',onClick:()=>setPage('attendance')},'Att.'),h('button',{className:'btn btn-xs btn-g',onClick:()=>setPage('grades')},'Grades'))
+        ))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Recent Submissions'),
+        h('div',{className:'tw'},h('table',null,
+          h('thead',null,h('tr',null,['Student','Task','Grade','When'].map(c=>h('th',{key:c},c)))),
+          h('tbody',null,recent.map((s,i)=>h('tr',{key:i},
+            h('td',null,h('strong',{style:{color:'var(--text)'}},s.stu)),
+            h('td',null,h('div',{style:{fontSize:11,color:'var(--text3)'}},s.crs),h('div',null,s.task)),
+            h('td',null,h('span',{style:{fontFamily:'var(--fd)',fontWeight:700,color:'var(--primary)',fontSize:15}},s.grade)),
+            h('td',null,s.time)
+          )))
+        ))
+      )
+    )
+  );
+}
+
+// ════════ STUDENT DASHBOARD ══════════════════════════════════
+function StudentDB(){
+  const {setPage}=useApp();
+  const upcoming=[
+    {d:'Feb 26',ev:'Data Structures Assignment 4 due',type:'Assignment',c:'var(--rose)'},
+    {d:'Mar 1',ev:'Physics Lab Report submission',type:'Assignment',c:'var(--amber)'},
+    {d:'Mar 10',ev:'Mid-term Examinations begin',type:'Exam',c:'var(--violet)'},
+  ];
+  return h('div',{className:'pe'},
+    h('div',{className:'card',style:{background:'linear-gradient(135deg,var(--primary) 0%,var(--primary-l) 60%,#3a9abf 100%)',border:'none',color:'#fff',marginBottom:20}},
+      h('div',{className:'fl-b fl-w g16'},
+        h('div',null,
+          h('div',{style:{fontFamily:'var(--fd)',fontSize:22,fontWeight:700,marginBottom:6}},'Good morning, Aanya! ☀️'),
+          h('div',{style:{opacity:.88,fontSize:14}},'3 classes today · 1 assignment due · Mid-terms in 2 weeks'),
+          h('div',{style:{marginTop:14,display:'flex',gap:8,flexWrap:'wrap'}},
+            ['STU-2024-0142','CS Year 2','Spring 2026'].map(t=>h('span',{key:t,style:{background:'rgba(255,255,255,.2)',borderRadius:20,padding:'4px 12px',fontSize:12,fontWeight:600}},t))
+          )
+        ),
+        h('div',{style:{textAlign:'center'}},h('div',{style:{fontFamily:'var(--fd)',fontSize:52,fontWeight:700,lineHeight:1}},'3.70'),h('div',{style:{opacity:.8,fontSize:12,letterSpacing:1,textTransform:'uppercase',marginTop:4}},'Current GPA'))
+      )
+    ),
+    h('div',{className:'stats-g'},
+      h(Sc,{ico:'✅',value:'87%',label:'Attendance Rate',change:'13% above minimum',ct:'up',color:'ce'}),
+      h(Sc,{ico:'📚',value:'5',label:'Enrolled Courses',change:'Spring 2026',ct:'neutral',color:'cp'}),
+      h(Sc,{ico:'📝',value:'1',label:'Due This Week',change:'Data Structures A4',ct:'down',color:'cr'}),
+      h(Sc,{ico:'🏆',value:'Top 20%',label:'Class Ranking',change:'Improved from 30%',ct:'up',color:'cam'}),
+    ),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Academic Performance',h('button',{className:'btn btn-xs btn-g',onClick:()=>setPage('my-grades')},'Details')),
+        MY_SUBS.map(s=>h('div',{key:s.name,className:'gr-row'},
+          h('div',{className:'gr-sub'},s.name),
+          h('div',{className:'gr-bw'},h(Pb,{value:s.score,color:s.color,h:7})),
+          h('div',{className:'gr-sc',style:{color:s.color,fontSize:16}},s.score),
+          h('div',{className:'gr-lt',style:{background:`color-mix(in srgb, ${s.color} 12%, transparent)`,color:s.color}},s.letter)
+        ))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'February Attendance'),
+        h('div',{className:'fl-c g20',style:{marginBottom:12}},
+          h(Donut,{pct:87,color:'var(--emerald)',size:110}),
+          h('div',null,
+            [['Present','19','var(--emerald)'],['Absent','2','var(--rose)'],['Late','1','var(--amber)']].map(([l,v,c])=>
+              h('div',{key:l,className:'fl-c g8',style:{marginBottom:8}},h('span',{style:{fontWeight:700,color:c}},`${l}:`),h('span',null,v))
+            )
+          )
+        ),
+        h(AttCal,{data:FEB})
+      )
+    ),
+    h('div',{className:'card mt16'},
+      h('div',{className:'card-t'},'Upcoming Events'),
+      upcoming.map((u,i)=>h('div',{key:i,className:'act-it'},
+        h('div',{style:{width:46,textAlign:'center',flexShrink:0}},
+          h('div',{style:{fontSize:10,color:u.c,fontWeight:700}},u.d.split(' ')[0].toUpperCase()),
+          h('div',{style:{fontFamily:'var(--fd)',fontSize:22,fontWeight:700,color:u.c,lineHeight:1.1}},u.d.split(' ')[1])
+        ),
+        h('div',{className:'act-con'},h('div',{className:'act-tx'},u.ev),h('div',{className:'act-tm'},u.type)),
+        h('span',{className:'bdg',style:{background:`color-mix(in srgb, ${u.c} 12%, transparent)`,color:u.c}},u.type)
+      ))
+    )
+  );
+}
+
+// ════════ STUDENTS PAGE ══════════════════════════════════════
+function StudentsP(){
+  const {toast}=useApp();
+  const [tab,setTab]=useState('all');
+  const [modal,setModal]=useState(false);
+  const [search,setSearch]=useState('');
+  const filtered=STUDENTS_D.filter(s=>s.name.toLowerCase().includes(search.toLowerCase())||s.course.toLowerCase().includes(search.toLowerCase()));
+  const sbdg={Active:'be',Warning:'bam','At Risk':'br'};
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Student Directory',subtitle:`${STUDENTS_D.length} students enrolled`,actions:h('button',{className:'btn btn-p',onClick:()=>setModal(true)},'+ Add Student')}),
+    h('div',{className:'card'},
+      h('div',{className:'fl-b',style:{marginBottom:16,flexWrap:'wrap',gap:12}},
+        h(TabsW,{tabs:[{id:'all',label:'All Students'},{id:'active',label:'Active'},{id:'risk',label:'At Risk'}],active:tab,onChange:setTab}),
+        h('input',{className:'fi',placeholder:'Search…',style:{width:200},value:search,onChange:e=>setSearch(e.target.value)})
+      ),
+      h('div',{className:'tw'},h('table',null,
+        h('thead',null,h('tr',null,['Student','ID','Course','Year','Attendance','GPA','Status',''].map(c=>h('th',{key:c},c)))),
+        h('tbody',null,filtered.map(s=>h('tr',{key:s.id},
+          h('td',null,h('strong',{style:{color:'var(--text)'}},s.name),h('div',{style:{fontSize:11,color:'var(--text3)'}},s.email)),
+          h('td',null,h('code',{style:{fontFamily:'var(--fm)',fontSize:11.5,color:'var(--text3)'}},s.id)),
+          h('td',null,s.course),h('td',null,`Year ${s.year}`),
+          h('td',null,h('span',{style:{color:s.att<75?'var(--rose)':'var(--emerald)',fontWeight:700}},`${s.att}%`)),
+          h('td',null,h('span',{style:{fontFamily:'var(--fd)',fontWeight:700,fontSize:15,color:'var(--primary)'}},s.gpa)),
+          h('td',null,h('span',{className:`bdg ${sbdg[s.status]}`},s.status)),
+          h('td',null,h('div',{className:'fl-c g4'},h('button',{className:'btn btn-xs btn-g',onClick:()=>toast(`Viewing ${s.name}`,'info')},'View'),h('button',{className:'btn btn-xs btn-g',onClick:()=>toast(`Editing ${s.name}`,'info')},'Edit')))
+        )))
+      ))
+    ),
+    h(Modal,{open:modal,title:'Add New Student',onClose:()=>setModal(false)},
+      h('div',{className:'fr'},h('div',{className:'fg'},h('label',{className:'fl'},'First Name'),h('input',{className:'fi',placeholder:'First name'})),h('div',{className:'fg'},h('label',{className:'fl'},'Last Name'),h('input',{className:'fi',placeholder:'Last name'}))),
+      h('div',{className:'fr'},h('div',{className:'fg'},h('label',{className:'fl'},'Email'),h('input',{className:'fi',type:'email',placeholder:'student@edu.ac'})),h('div',{className:'fg'},h('label',{className:'fl'},'Phone'),h('input',{className:'fi',placeholder:'+1 234 567 8900'}))),
+      h('div',{className:'fr'},
+        h('div',{className:'fg'},h('label',{className:'fl'},'Department'),h('select',{className:'fs'},['Computer Science','Mathematics','Engineering','Physics'].map(o=>h('option',{key:o},o)))),
+        h('div',{className:'fg'},h('label',{className:'fl'},'Year'),h('select',{className:'fs'},['Year 1','Year 2','Year 3','Year 4'].map(o=>h('option',{key:o},o))))
+      ),
+      h('div',{className:'fl-c g8',style:{justifyContent:'flex-end',marginTop:8}},
+        h('button',{className:'btn btn-g',onClick:()=>setModal(false)},'Cancel'),
+        h('button',{className:'btn btn-p',onClick:()=>{setModal(false);toast('Student added successfully!')}},'Save Student')
+      )
+    )
+  );
+}
+
+// ════════ TEACHERS PAGE ══════════════════════════════════════
+function TeachersP(){
+  const {toast}=useApp();
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Faculty Directory',subtitle:`${TEACHERS_D.length} faculty members`,actions:h('button',{className:'btn btn-p',onClick:()=>toast('Add Teacher form','info')},'+ Add Teacher')}),
+    h('div',{className:'card'},h('div',{className:'tw'},h('table',null,
+      h('thead',null,h('tr',null,['Faculty','ID','Department','Courses','Students','Experience','Status',''].map(c=>h('th',{key:c},c)))),
+      h('tbody',null,TEACHERS_D.map(t=>h('tr',{key:t.id},
+        h('td',null,h('strong',{style:{color:'var(--text)'}},t.name)),
+        h('td',null,h('code',{style:{fontFamily:'var(--fm)',fontSize:11.5,color:'var(--text3)'}},t.id)),
+        h('td',null,t.dept),h('td',null,t.courses),h('td',null,t.students),h('td',null,t.exp),
+        h('td',null,h('span',{className:`bdg ${t.status==='Active'?'be':'bam'}`},t.status)),
+        h('td',null,h('button',{className:'btn btn-xs btn-g',onClick:()=>toast(`Viewing ${t.name}`,'info')},'View'))
+      )))
+    )))
+  );
+}
+
+// ════════ ATTENDANCE PAGE ════════════════════════════════════
+function AttendanceP(){
+  const {toast}=useApp();
+  const [attS,setAttS]=useState(()=>Object.fromEntries(MK_STU.map(n=>[n,'P'])));
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Attendance Management',subtitle:'Mark and monitor class attendance'}),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Mark Attendance'),
+        h('div',{className:'fr'},
+          h('div',{className:'fg'},h('label',{className:'fl'},'Select Class'),h('select',{className:'fs'},h('option',null,'CS101 — Computing Fundamentals'),h('option',null,'CS201 — Data Structures'))),
+          h('div',{className:'fg'},h('label',{className:'fl'},'Date'),h('input',{className:'fi',type:'date',defaultValue:'2026-02-24'}))
+        ),
+        MK_STU.map(name=>h('div',{key:name,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 0',borderBottom:'1px solid var(--border)'}},
+          h('span',{style:{fontSize:13.5,fontWeight:500}},name),
+          h('div',{style:{display:'flex',gap:4}},
+            [['P','var(--emerald)'],['A','var(--rose)'],['L','var(--amber)']].map(([val,col])=>h('button',{key:val,onClick:()=>setAttS(s=>({...s,[name]:val})),style:{padding:'4px 10px',borderRadius:6,border:'1px solid',borderColor:attS[name]===val?col:'var(--border)',background:attS[name]===val?`color-mix(in srgb, ${col} 12%, transparent)`:'transparent',color:attS[name]===val?col:'var(--text3)',fontSize:11.5,fontWeight:700,cursor:'pointer',transition:'all .15s'}},val))
+          )
+        )),
+        h('div',{style:{marginTop:16,display:'flex',justifyContent:'flex-end'}},h('button',{className:'btn btn-p',onClick:()=>toast('Attendance saved!')},'Save Attendance'))
+      ),
+      h('div',null,
+        h('div',{className:'card'},
+          h('div',{className:'card-t'},'Overview — February 2026'),
+          h('div',{className:'fl-c g20',style:{flexWrap:'wrap',marginBottom:12}},h(Donut,{pct:87,color:'var(--emerald)',size:100}),
+            h('div',null,[['Present','87%','var(--emerald)'],['Absent','7%','var(--rose)'],['Late','3%','var(--amber)']].map(([l,v,c])=>h('div',{key:l,className:'fl-c g8',style:{marginBottom:8}},h('span',{style:{fontFamily:'var(--fd)',fontWeight:700,fontSize:20,color:c}},v),h('span',{style:{fontSize:12,color:'var(--text3)'}},l))))
+          ),
+          h(AttCal,{data:FEB})
+        ),
+        h('div',{className:'card mt16'},
+          h('div',{className:'card-t'},'Department Breakdown'),
+          DEPT_ATT.map(d=>{const col=d.pct>=85?'var(--emerald)':d.pct>=75?'var(--amber)':'var(--rose)';return h('div',{key:d.dept,style:{marginBottom:12}},h('div',{className:'fl-b',style:{marginBottom:5}},h('span',{style:{fontSize:13}},d.dept),h('span',{style:{color:col,fontWeight:700}},`${d.pct}%`)),h(Pb,{value:d.pct,color:col}));})
+        )
+      )
+    )
+  );
+}
+
+// ════════ GRADES PAGE ════════════════════════════════════════
+function GradesP(){
+  const {toast}=useApp();
+  const [grades,setGrades]=useState(GRADES_D);
+  const dist=[
+    {l:'A (90–100)',cnt:grades.filter(g=>g.total>=90).length,c:'var(--emerald)'},
+    {l:'B (75–89)',cnt:grades.filter(g=>g.total>=75&&g.total<90).length,c:'var(--primary)'},
+    {l:'C (60–74)',cnt:grades.filter(g=>g.total>=60&&g.total<75).length,c:'var(--amber)'},
+    {l:'D (<60)',cnt:grades.filter(g=>g.total<60).length,c:'var(--rose)'},
+  ];
+  const upd=(name,field,val)=>setGrades(p=>p.map(g=>g.name===name?{...g,[field]:+val,total:Math.round(field==='quiz'?(+val*0.2+g.mid*0.3+g.final*0.5):field==='mid'?(g.quiz*0.2+(+val)*0.3+g.final*0.5):(g.quiz*0.2+g.mid*0.3+(+val)*0.5))}:g));
+  const inpS={width:56,background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:6,color:'var(--text)',padding:'4px 6px',fontFamily:'var(--fm)',fontSize:12,outline:'none'};
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Grade Management',subtitle:'CS101 — Computing Fundamentals · Spring 2026'}),
+    h('div',{className:'g64'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Grade Entry',h('button',{className:'btn btn-sm btn-p',onClick:()=>toast('Grades saved!')},'Save Grades')),
+        h('div',{className:'tw'},h('table',null,
+          h('thead',null,h('tr',null,['Student','Quiz (50)','Mid (50)','Final (100)','Total','Grade'].map(c=>h('th',{key:c},c)))),
+          h('tbody',null,grades.map(g=>h('tr',{key:g.name},
+            h('td',null,h('strong',{style:{color:'var(--text)'}},g.name)),
+            h('td',null,h('input',{type:'number',value:g.quiz,min:0,max:50,onChange:e=>upd(g.name,'quiz',e.target.value),style:inpS})),
+            h('td',null,h('input',{type:'number',value:g.mid,min:0,max:50,onChange:e=>upd(g.name,'mid',e.target.value),style:inpS})),
+            h('td',null,h('input',{type:'number',value:g.final,min:0,max:100,onChange:e=>upd(g.name,'final',e.target.value),style:{...inpS,width:60}})),
+            h('td',null,h('span',{style:{fontFamily:'var(--fd)',fontWeight:700,fontSize:16,color:gc(g.total)}},g.total)),
+            h('td',null,h('span',{style:{background:`color-mix(in srgb, ${gc(g.total)} 12%, transparent)`,color:gc(g.total),fontWeight:800,fontSize:11.5,padding:'3px 8px',borderRadius:6}},lg(g.total)))
+          )))
+        ))
+      ),
+      h('div',null,
+        h('div',{className:'card'},
+          h('div',{className:'card-t'},'Grade Distribution'),
+          dist.map(d=>h('div',{key:d.l,style:{marginBottom:14}},
+            h('div',{className:'fl-b',style:{marginBottom:5}},h('span',{style:{fontSize:12.5,color:'var(--text2)'}},d.l),h('span',{style:{color:d.c,fontWeight:700,fontSize:15}},d.cnt)),
+            h(Pb,{value:(d.cnt/grades.length)*100,color:d.c})
+          )),
+          h('div',{className:'div'}),
+          h('div',{className:'fl-b'},h('span',{style:{fontSize:13,color:'var(--text2)'}},'Class Average'),h('span',{style:{fontFamily:'var(--fd)',fontWeight:700,fontSize:20,color:'var(--primary)'}},Math.round(grades.reduce((s,g)=>s+g.total,0)/grades.length)))
+        ),
+        h('div',{className:'card mt16'},
+          h('div',{className:'card-t'},'Subject Summary'),
+          MY_SUBS.map(s=>h('div',{key:s.name,className:'gr-row'},
+            h('div',{className:'gr-sub',style:{fontSize:13}},s.name),
+            h('div',{className:'gr-bw'},h(Pb,{value:s.score,color:s.color,h:7})),
+            h('div',{className:'gr-sc',style:{color:s.color,fontSize:15}},s.score),
+            h('div',{className:'gr-lt',style:{background:`color-mix(in srgb, ${s.color} 12%, transparent)`,color:s.color}},s.letter)
+          ))
+        )
+      )
+    )
+  );
+}
+
+// ════════ SCHEDULE PAGE ══════════════════════════════════════
+function ScheduleP(){
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  const keys=['mon','tue','wed','thu','fri'];
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Class Timetable',subtitle:'Spring 2026 — Week of February 24'}),
+    h('div',{className:'card'},
+      h('div',{style:{overflowX:'auto'}},
+        h('table',{className:'stbl'},
+          h('thead',null,h('tr',null,h('th',{style:{width:110,textAlign:'left'}},'Time'),...days.map(d=>h('th',{key:d},d)))),
+          h('tbody',null,SCHED_D.map((sl,i)=>h('tr',{key:i},
+            h('td',null,sl.t),
+            ...keys.map(k=>h('td',{key:k},sl[k]?h('div',{className:'sch-chip',style:{background:sl[k].bg,color:sl[k].c}},h('div',{className:'sch-n'},sl[k].s),h('div',{className:'sch-r'},sl[k].r)):h('div',{style:{height:44}})))
+          )))
+        )
+      )
+    )
+  );
+}
+
+// ════════ REPORTS PAGE ═══════════════════════════════════════
+function ReportsP(){
+  const {toast}=useApp();
+  const types=[
+    {ico:'📊',title:'Academic Performance',desc:'Grade distributions, GPA trends, subject analysis',c:'var(--primary)',bg:'var(--primary-bg)'},
+    {ico:'📋',title:'Attendance Reports',desc:'Monthly attendance by class, department, student',c:'var(--emerald)',bg:'var(--emerald-bg)'},
+    {ico:'🏛️',title:'Institutional Report',desc:'Resource utilization, faculty workload',c:'var(--amber)',bg:'var(--amber-bg)'},
+    {ico:'👥',title:'Student Analytics',desc:'Enrolment trends, demographics, at-risk',c:'var(--rose)',bg:'var(--rose-bg)'},
+    {ico:'👩‍🏫',title:'Faculty Reports',desc:'Teaching hours, course load, performance',c:'var(--violet)',bg:'var(--violet-bg)'},
+    {ico:'📈',title:'Financial Summary',desc:'Fee collection, expenditure, budgeting',c:'var(--accent)',bg:'var(--accent-bg)'},
+  ];
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Reports & Analytics',subtitle:'Generate, view, and export institutional reports'}),
+    h('div',{className:'g3'},types.map(r=>h('div',{key:r.title,className:'card',style:{cursor:'pointer'},onClick:()=>toast(`Generating ${r.title}...`,'info')},
+      h('div',{style:{width:44,height:44,borderRadius:12,background:r.bg,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,marginBottom:12}},r.ico),
+      h('div',{style:{fontFamily:'var(--fd)',fontSize:15,fontWeight:600,marginBottom:4}},r.title),
+      h('div',{style:{fontSize:12.5,color:'var(--text3)',lineHeight:1.55,marginBottom:14}},r.desc),
+      h('button',{className:'btn btn-g btn-sm',style:{width:'100%'},onClick:e=>{e.stopPropagation();toast(`${r.title} generated!`)}},'Generate Report')
+    ))),
+    h('div',{className:'card mt24'},
+      h('div',{className:'card-t'},'Recent Reports'),
+      h('div',{className:'tw'},h('table',null,
+        h('thead',null,h('tr',null,['Report','Type','Date','By',''].map(c=>h('th',{key:c},c)))),
+        h('tbody',null,[
+          ['Spring 2026 Attendance Summary','Attendance','Feb 22','Admin','bp'],
+          ['Mid-term Grade Analysis','Academic','Feb 18','Dr. Collins','be'],
+          ['Faculty Workload Report','Institutional','Feb 15','Admin','bam'],
+          ['Student At-Risk Analysis','Analytics','Feb 12','Admin','br'],
+        ].map(([name,type,date,by,bdg])=>h('tr',{key:name},
+          h('td',null,h('strong',{style:{color:'var(--text)'}},name)),
+          h('td',null,h('span',{className:`bdg ${bdg}`},type)),
+          h('td',null,date),h('td',null,by),
+          h('td',null,h('button',{className:'btn btn-xs btn-g',onClick:()=>toast('Downloading...','info')},'Download'))
+        )))
+      ))
+    )
+  );
+}
+
+// ════════ SETTINGS PAGE ══════════════════════════════════════
+function SettingsP(){
+  const {toast}=useApp();
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'ERP Settings',subtitle:'Configure institution settings and user permissions'}),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Institution Configuration'),
+        h('div',{className:'fg',style:{marginBottom:12}},h('label',{className:'fl'},'Institution Name'),h('input',{className:'fi',defaultValue:'Springfield University'})),
+        h('div',{className:'fr'},
+          h('div',{className:'fg'},h('label',{className:'fl'},'Academic Year'),h('input',{className:'fi',defaultValue:'2025–2026'})),
+          h('div',{className:'fg'},h('label',{className:'fl'},'Semester'),h('select',{className:'fs'},h('option',null,'Spring 2026'),h('option',null,'Fall 2025')))
+        ),
+        h('div',{className:'fr'},
+          h('div',{className:'fg'},h('label',{className:'fl'},'Grading System'),h('select',{className:'fs'},h('option',null,'Letter Grade (A–F)'),h('option',null,'Percentage'),h('option',null,'GPA 4.0'))),
+          h('div',{className:'fg'},h('label',{className:'fl'},'Min. Attendance %'),h('input',{className:'fi',defaultValue:'75',type:'number'}))
+        ),
+        h('div',{className:'fg',style:{marginBottom:16}},h('label',{className:'fl'},'Address'),h('textarea',{className:'fta',defaultValue:'123 University Avenue, Springfield, IL 62701'})),
+        h('button',{className:'btn btn-p',onClick:()=>toast('Settings saved!')},'Save Changes')
+      ),
+      h('div',null,
+        h('div',{className:'card'},
+          h('div',{className:'card-t'},'Role Management'),
+          h('div',{className:'tw'},h('table',null,
+            h('thead',null,h('tr',null,['Role','Users','Access','Status'].map(c=>h('th',{key:c},c)))),
+            h('tbody',null,[['Admin','5','Full Access','br','be'],['Teacher','184','Course Mgmt','bp','be'],['Student','2,847','View Only','bam','be'],['Parent','1,243','Read Only','bv','be']].map(([r,u,a,ab,sb])=>h('tr',{key:r},h('td',null,h('strong',{style:{color:'var(--text)'}},r)),h('td',null,u),h('td',null,h('span',{className:`bdg ${ab}`},a)),h('td',null,h('span',{className:`bdg ${sb}`},'Active')))))
+          )),
+          h('button',{className:'btn btn-g btn-sm',style:{marginTop:12},onClick:()=>toast('User management','info')},'Manage Users')
+        ),
+        h('div',{className:'card mt16'},
+          h('div',{className:'card-t'},'Notification Settings'),
+          [['Email alerts for attendance issues','Enabled'],['SMS for at-risk students','Enabled'],['Grade publish notifications','Enabled'],['Maintenance alerts','Disabled']].map(([l,s])=>h('div',{key:l,className:'fl-b',style:{padding:'10px 0',borderBottom:'1px solid var(--border)'}},
+            h('span',{style:{fontSize:13.5}},l),
+            h('span',{className:`bdg ${s==='Enabled'?'be':'bn'}`,style:{cursor:'pointer'},onClick:()=>toast(`${l} toggled`,'info')},s)
+          ))
+        )
+      )
+    )
+  );
+}
+
+// ════════ NOTIFICATIONS PAGE ═════════════════════════════════
+function NotificationsP(){
+  const {toast}=useApp();
+  const tc={error:'var(--rose)',warning:'var(--amber)',info:'var(--primary)',success:'var(--emerald)'};
+  const ti={error:'🚨',warning:'⚠️',info:'ℹ️',success:'✅'};
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Notifications',subtitle:'System alerts and announcements',actions:h('button',{className:'btn btn-g btn-sm',onClick:()=>toast('All cleared','success')},'Mark all read')}),
+    h('div',{className:'card'},
+      NOTIFS.map((n,i)=>h('div',{key:i,className:'nit'},
+        h('div',{className:'nid',style:{background:tc[n.type]}}),
+        h('div',{style:{flex:1}},h('div',{style:{fontSize:13.5,marginBottom:2,fontWeight:i===0?600:400}},`${ti[n.type]} ${n.msg}`),h('div',{style:{fontSize:11.5,color:'var(--text3)'}},n.time)),
+        h('button',{className:'btn btn-xs btn-g',onClick:()=>toast('Dismissed','info')},'Dismiss')
+      ))
+    )
+  );
+}
+
+// ════════ MESSAGES PAGE ══════════════════════════════════════
+function MessagesP(){
+  const {toast}=useApp();
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'Messages',subtitle:'Internal communication platform'}),
+    h('div',{className:'g64'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Compose Message'),
+        h('div',{className:'fg',style:{marginBottom:12}},h('label',{className:'fl'},'To'),h('input',{className:'fi',placeholder:'Search recipients…'})),
+        h('div',{className:'fr'},
+          h('div',{className:'fg'},h('label',{className:'fl'},'Subject'),h('input',{className:'fi',placeholder:'Subject…'})),
+          h('div',{className:'fg'},h('label',{className:'fl'},'Priority'),h('select',{className:'fs'},h('option',null,'Normal'),h('option',null,'High'),h('option',null,'Urgent')))
+        ),
+        h('div',{className:'fg',style:{marginBottom:16}},h('label',{className:'fl'},'Message'),h('textarea',{className:'fta',style:{minHeight:120},placeholder:'Write your message here…'})),
+        h('div',{className:'fl-c g8'},h('button',{className:'btn btn-p',onClick:()=>toast('Message sent!')},'Send Message'),h('button',{className:'btn btn-g',onClick:()=>toast('Draft saved','info')},'Save Draft'))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Inbox'),
+        MSGS_D.map((m,i)=>h('div',{key:i,className:'act-it',style:{cursor:'pointer'},onClick:()=>toast(`Opening message from ${m.from}`,'info')},
+          h('div',{style:{width:36,height:36,borderRadius:'50%',background:'var(--primary-bg)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'var(--primary)',flexShrink:0}},m.av),
+          h('div',{style:{flex:1}},
+            h('div',{style:{fontSize:13.5,fontWeight:m.read?400:700,color:m.read?'var(--text2)':'var(--text)'}},m.from,' ',!m.read&&h('span',{className:'bdg bp',style:{fontSize:9}},'New')),
+            h('div',{style:{fontSize:12,color:'var(--text3)'}},m.subj)
+          ),
+          h('div',{style:{fontSize:11,color:'var(--text3)'}},m.time)
+        ))
+      )
+    )
+  );
+}
+
+// ════════ MY COURSES (TEACHER) ═══════════════════════════════
+function CoursesP(){
+  const {setPage,toast}=useApp();
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'My Courses',subtitle:'Spring 2026 — 4 assigned courses'}),
+    h('div',{className:'stats-g'},
+      h(Sc,{ico:'📖',value:'4',label:'Active Courses',ct:'neutral',color:'cp'}),
+      h(Sc,{ico:'👥',value:'173',label:'Total Students',ct:'neutral',color:'ce'}),
+      h(Sc,{ico:'📝',value:'28',label:'Pending Grades',ct:'down',color:'cr'}),
+    ),
+    h('div',{style:{display:'flex',flexDirection:'column',gap:14}},
+      COURSES_D.map(c=>h('div',{key:c.code,className:'ccrd'},
+        h('div',{className:'fl-b fl-w g16'},
+          h('div',{className:'fl-c g14'},
+            h('div',{style:{width:52,height:52,borderRadius:12,background:`color-mix(in srgb, ${c.color} 12%, transparent)`,display:'flex',alignItems:'center',justifyContent:'center'}},
+              h('span',{style:{fontFamily:'var(--fd)',fontWeight:800,fontSize:13,color:c.color}},c.code)
+            ),
+            h('div',null,
+              h('div',{style:{fontFamily:'var(--fd)',fontWeight:600,fontSize:16}},c.name),
+              h('div',{style:{fontSize:12,color:'var(--text3)',marginTop:2}},`${c.time} · Room ${c.room} · ${c.students} students`),
+              h('div',{style:{marginTop:8,width:220}},h(Pb,{value:c.progress,color:c.color}),h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:3}},`${c.progress}% curriculum covered`))
+            )
+          ),
+          h('div',{className:'fl-c g8'},
+            h('button',{className:'btn btn-g btn-sm',onClick:()=>setPage('attendance')},'📋 Attendance'),
+            h('button',{className:'btn btn-g btn-sm',onClick:()=>setPage('grades')},'📝 Grades'),
+            h('button',{className:'btn btn-p btn-sm',onClick:()=>toast(`Opened ${c.code}`,'info')},'View Course')
+          )
+        )
+      ))
+    )
+  );
+}
+
+// ════════ MY GRADES (STUDENT) ════════════════════════════════
+function MyGradesP(){
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'My Academic Record',subtitle:'Spring 2026 · Aanya Sharma · CS Year 2'}),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Subject Performance'),
+        MY_SUBS.map(s=>h('div',{key:s.name,className:'gr-row'},
+          h('div',{className:'gr-sub'},s.name),
+          h('div',{className:'gr-bw'},h(Pb,{value:s.score,color:s.color,h:8})),
+          h('div',{className:'gr-sc',style:{color:s.color}},s.score),
+          h('div',{className:'gr-lt',style:{background:`color-mix(in srgb, ${s.color} 12%, transparent)`,color:s.color}},s.letter)
+        )),
+        h('div',{className:'div'}),
+        h('div',{className:'fl-b'},h('span',{style:{fontSize:14,color:'var(--text2)'}},'Cumulative GPA'),h('span',{style:{fontFamily:'var(--fd)',fontSize:26,fontWeight:700,color:'var(--primary)'}},'3.70'))
+      ),
+      h('div',{className:'card'},
+        h('div',{style:{textAlign:'center',padding:'20px 0 20px'}},
+          h('div',{style:{fontFamily:'var(--fd)',fontSize:64,fontWeight:700,color:'var(--primary)',lineHeight:1}},'3.70'),
+          h('div',{style:{fontSize:13,color:'var(--text3)',marginTop:6}},'CGPA · Excellent Standing'),
+          h('div',{className:'bdg be',style:{fontSize:12,padding:'6px 16px',marginTop:12,display:'inline-flex'}},`🏆 Dean's List Candidate`)
+        ),
+        h('div',{className:'div'}),
+        [['Rank in Class','Top 20% · ~#47 of 240'],['Credits Completed','56 / 120'],['Courses Passed','14 / 14'],['Semester GPA','3.82']].map(([l,v])=>h('div',{key:l,className:'fl-b',style:{padding:'8px 0',borderBottom:'1px solid var(--border)'}},h('span',{style:{fontSize:13,color:'var(--text2)'}},l),h('span',{style:{fontSize:13,fontWeight:600,color:'var(--text)'}},v)))
+      )
+    )
+  );
+}
+
+// ════════ MY ATTENDANCE (STUDENT) ════════════════════════════
+function MyAttP(){
+  return h('div',{className:'pe'},
+    h(SecHdr,{title:'My Attendance',subtitle:'Spring 2026 — February attendance record'}),
+    h('div',{className:'stats-g'},
+      h('div',{className:'card',style:{borderTop:'3px solid var(--emerald)',textAlign:'center'}},
+        h('div',{style:{fontFamily:'var(--fd)',fontSize:36,fontWeight:700,color:'var(--emerald)'}},'47'),h('div',{style:{color:'var(--text2)',fontSize:13}},'Days Present')
+      ),
+      h('div',{className:'card',style:{borderTop:'3px solid var(--rose)',textAlign:'center'}},
+        h('div',{style:{fontFamily:'var(--fd)',fontSize:36,fontWeight:700,color:'var(--rose)'}},'7'),h('div',{style:{color:'var(--text2)',fontSize:13}},'Days Absent'),h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:4}},'3 unexcused')
+      ),
+      h('div',{className:'card',style:{borderTop:'3px solid var(--primary)',textAlign:'center'}},
+        h('div',{style:{fontFamily:'var(--fd)',fontSize:36,fontWeight:700,color:'var(--primary)'}},'87%'),h('div',{style:{color:'var(--text2)',fontSize:13}},'Attendance Rate'),h('div',{style:{fontSize:11,color:'var(--emerald)',marginTop:4}},'Min required: 75%')
+      ),
+    ),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'February 2026 Calendar'),
+        h(AttCal,{data:FEB})
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-t'},'Subject-wise Attendance'),
+        [
+          {s:'Data Structures',pct:91,attended:20,total:22,c:'var(--emerald)'},
+          {s:'Calculus II',pct:83,attended:15,total:18,c:'var(--primary)'},
+          {s:'Technical Writing',pct:94,attended:15,total:16,c:'var(--violet)'},
+          {s:'Physics I',pct:77,attended:17,total:22,c:'var(--amber)'},
+          {s:'Computer Networks',pct:88,attended:18,total:20,c:'var(--accent)'},
+        ].map(s=>h('div',{key:s.s,style:{marginBottom:14}},
+          h('div',{className:'fl-b',style:{marginBottom:5}},h('span',{style:{fontWeight:500}},s.s),h('span',{style:{color:s.c,fontWeight:700}},`${s.pct}%`)),
+          h(Pb,{value:s.pct,color:s.c}),
+          h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:3}},`${s.attended} of ${s.total} classes attended`)
+        ))
+      )
+    )
+  );
+}
+
+// ════════ ROUTER ══════════════════════════════════════════════
+function PageRouter(){
+  const {role,page}=useApp();
+  const map={
+    dashboard:role==='admin'?AdminDB:role==='teacher'?TeacherDB:StudentDB,
+    students:StudentsP,teachers:TeachersP,attendance:AttendanceP,grades:GradesP,
+    schedule:ScheduleP,reports:ReportsP,settings:SettingsP,notifications:NotificationsP,
+    messages:MessagesP,courses:CoursesP,'my-grades':MyGradesP,'my-attendance':MyAttP,
+  };
+  const Comp=map[page]||(()=>h('div',{style:{padding:40,textAlign:'center',color:'var(--text3)'}},'Page not found'));
+  return h(Comp);
+}
+
+// ════════ ROOT APP ════════════════════════════════════════════
+function App(){
+  return h(AppProv,null,
+    h('div',{className:'shell'},
+      h(Sidebar),
+      h('div',{className:'main'},
+        h(Header),
+        h('div',{className:'content'},h(PageRouter))
+      ),
+      h(ToastC)
+    )
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
